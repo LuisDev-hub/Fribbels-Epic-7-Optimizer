@@ -263,7 +263,7 @@ var processes = [];
 function findcommand() {
     var commands = ["py", "python", "python3"];
 
-    if (Files.isMac()) {
+    if (!Files.isWindows()) {
         commands = ["python3", "python", "py"];
     }
 
@@ -453,7 +453,9 @@ function launchScanner(command, scanType) {
         let bufferArray = []
 
         try {
-            scannerChild = childProcess.spawn(command, [Files.path(Files.getDataPath() + '/py/scanner.py')])
+            scannerChild = childProcess.spawn(command, [Files.path(Files.getDataPath() + '/py/scanner.py')], {
+                env: { ...process.env, PYTHONWARNINGS: 'ignore' }
+            })
         } catch (e) {
             console.error(e)
             Notifier.error(i18next.t("Unable to start python script ") + e)
@@ -469,6 +471,12 @@ function launchScanner(command, scanType) {
             if (str.includes("Failed to execute")
             || (str.includes("No IPv4 address"))) {
                 // Ignore these mac specific errors
+                return;
+            }
+
+            // Python warnings (e.g. scapy's cryptography deprecation notices) are not failures
+            const real = str.split('\n').filter(l => l.trim() && !/Warning[:,]|^\s+cipher=/.test(l));
+            if (real.length == 0) {
                 return;
             }
 

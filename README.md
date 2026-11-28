@@ -286,6 +286,13 @@ Please read these instructions carefully! Here is a step by step video guide to 
     * After installing, restart your computer (required!)
   3. Follow the steps to use either the auto importer
 
+#### Linux (run from source)
+
+1. Install **Java 8+ (64-bit)** (e.g. `jre8-openjdk`), **Node 16-20** (Electron 16 / webpack 4 do not work on newer Node; [nvm](https://github.com/nvm-sh/nvm) is the easiest way) and `yarn`
+2. Run `./run-linux.sh`. The first run installs dependencies and builds the app; use `./run-linux.sh --rebuild` after changing the source
+3. The auto importer needs `python3` with `scapy` dependencies available and permission to capture packets (run the app as root or grant `CAP_NET_RAW` to python). Importing from a gear file works without this
+4. If the window fails to open with GPU errors, run `./run-linux.sh --disable-gpu`
+
 _________________
 
 ### Setting up the auto importer

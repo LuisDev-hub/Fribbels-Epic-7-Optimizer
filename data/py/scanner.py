@@ -15,8 +15,16 @@ def try_buffer(currAck):
 
     buffers = sorted(buffers, key=lambda x: x['seq'])
     finalBuffer = b''
+    nextSeq = None
     for i in buffers:
-        finalBuffer += i['data']
+        data = i['data']
+        if nextSeq is not None and i['seq'] < nextSeq:
+            # Retransmitted / overlapping segment: keep only the bytes not yet seen
+            data = data[nextSeq - i['seq']:]
+            if not data:
+                continue
+        finalBuffer += data
+        nextSeq = i['seq'] + len(i['data'])
 
     hexStr = ''
     try:
